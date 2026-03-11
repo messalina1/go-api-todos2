@@ -25,9 +25,21 @@ func main() {
 	router.HandleFunc("GET /api/v1/todos/{id}", hdl.getTodo)
 	router.HandleFunc("PUT /api/v1/todos/{id}", hdl.updateTodo)
 	router.HandleFunc("DELETE /api/v1/todos/{id}", hdl.deleteTodo)
+	
+	// CORS middleware
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		router.ServeHTTP(w, r)
+	})
 
 	log.Println("Server is running on http://localhost:8080")
-	log.Fatal(http.ListenAndServe(":8080", router))
+	log.Fatal(http.ListenAndServe(":8080", handler))
 }
 
 type Handler struct {
